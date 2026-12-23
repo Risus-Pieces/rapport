@@ -129,7 +129,7 @@
   body {
     @apply bg-background text-foreground;
     /* A pasted link or long word wraps instead of widening the page on a phone. */
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   /* Opaque, always-visible keyboard focus. Components that draw their own
      ring (buttons, inputs) switch this off with outline-hidden. */

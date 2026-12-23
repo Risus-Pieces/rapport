@@ -69,7 +69,9 @@ export async function recentRadarRuns(userId: string, limit = 8, options: { sooz
   return db
     .select()
     .from(radarRuns)
-    .where(and(eq(radarRuns.userId, userId), options.soozOnly ? eq(radarRuns.feed, "sooz") : undefined)).orderBy(desc(radarRuns.startedAt)).limit(limit);
+    .where(and(eq(radarRuns.userId, userId), options.soozOnly ? eq(radarRuns.feed, "sooz") : undefined))
+    .orderBy(desc(radarRuns.startedAt))
+    .limit(limit);
 }
 
 export async function setRadarNotes(userId: string, id: string, notes: string): Promise<void> {

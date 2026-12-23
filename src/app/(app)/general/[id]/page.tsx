@@ -36,7 +36,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="space-y-0.5">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
+      <dd className="break-words">{children}</dd>
     </div>
   );
 }
@@ -92,7 +92,7 @@ export default async function ContactPage({
         <RelationshipControl kind="contact" id={contact.id} relationship={contact.relationship} back={`/general/${contact.id}`} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-6 *:min-w-0 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           {outreach.length ? (
             <div id="outreach" className="scroll-mt-6 space-y-6">

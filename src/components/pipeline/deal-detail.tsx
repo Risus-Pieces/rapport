@@ -39,7 +39,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div className="space-y-0.5">
       <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
+      <dd className="break-words">{children}</dd>
     </div>
   );
 }
@@ -94,7 +94,7 @@ export async function DealDetail({ section, id, outreachError }: { section: Pipe
         <RelationshipControl kind="deal" id={deal.id} relationship={deal.relationship} back={`/${section}/${deal.id}`} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-6 *:min-w-0 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
           {section === "investors" ? (
             <AdviceCallCard dealId={deal.id} doneAt={str(deal.details.adviceCallAt)} back={`/${section}/${deal.id}`} />

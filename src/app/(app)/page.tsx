@@ -114,9 +114,9 @@ export default async function HomePage() {
           ) : null}
         </Card>
         <Card className="gap-3 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <div className="flex items-center justify-between gap-4">
             <h2 className="text-base font-medium">Outreach and opportunities</h2>
-            <span className="flex shrink-0 gap-4">
+            <span className="flex gap-4">
               <Link href="/week" className="text-sm text-primary hover:underline">
                 This week
               </Link>

@@ -48,7 +48,7 @@ export function OpportunityCard({ item }: { item: OpportunityRow }) {
     <Card className={cn("gap-3 p-5", (item.status === "dismissed" || item.status === "on_hold") && "opacity-70")}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
-          <h3 className="flex items-center gap-2 text-base font-medium">
+          <h3 className="flex items-center gap-2 text-base font-medium wrap-anywhere">
             {item.status === "new" ? <span role="img" aria-label="New" className="size-2 shrink-0 rounded-full bg-primary" /> : null}
             {saved ? <Star role="img" aria-label="Saved" className="size-4 shrink-0 fill-current text-primary" /> : null}
             {item.url ? (

@@ -25,10 +25,10 @@ export function ActivityForm({ contactId, dealId }: { contactId?: string; dealId
   const { errors } = state;
 
   return (
-    <form key={state.saved} action={action} className="space-y-4" noValidate>
+    <form key={state.saved} action={action} className="@container space-y-4" noValidate>
       {contactId ? <input type="hidden" name="contactId" value={contactId} /> : null}
       {dealId ? <input type="hidden" name="dealId" value={dealId} /> : null}
-      <div className="grid gap-4 sm:grid-cols-[10rem_1fr_11rem]">
+      <div className="grid gap-4 @xl:grid-cols-[10rem_1fr_11rem]">
         <FormField id="activity-type" label="Type" error={errors.type}>
           <Select name="type" items={TYPE_ITEMS} defaultValue={state.values.type ?? "call"}>
             <SelectTrigger id="activity-type">
