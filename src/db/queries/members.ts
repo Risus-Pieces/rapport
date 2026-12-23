@@ -37,6 +37,8 @@ export async function addMember(
   if (taken) return { ok: false, error: "That email already has a login." };
   try {
     const created = await createAccount({ email, name: input.name.trim() || email, password: input.password });
+    // A database set up after the members migration has no owner row yet, and the routines need one.
+    await db.insert(members).values({ userId: ownerId, workspaceId: ownerId, role: "owner" }).onConflictDoNothing();
     await db.insert(members).values({ userId: created.id, workspaceId: ownerId, role: "member" });
     return { ok: true, id: created.id };
   } catch (error) {
