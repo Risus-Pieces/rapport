@@ -174,7 +174,7 @@ export async function raiseProgress(userId: string): Promise<RaiseProgress> {
     db.$client.query<{ committed: string | null; soft: string | null; ready: number }>(
       `select sum(amount_cents) filter (where status = 'won') as committed,
               sum(amount_cents) filter (where status = 'open' and stage in ('follow_up', 'term_sheet')) as soft,
-              count(*) filter (where status = 'open' and details ? 'adviceCallAt')::int as ready
+              count(*) filter (where status = 'open' and relationship = 'known' and details ? 'adviceCallAt')::int as ready
          from deals where user_id = $1 and section = 'investors'`,
       [userId],
     ),
