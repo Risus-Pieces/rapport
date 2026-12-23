@@ -74,7 +74,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     opportunityCounts(userId, feed),
     opportunityKindCounts(userId, feed, view),
     newOpportunityCountsScoped(scope),
-    recentRadarRuns(scope.workspaceId),
+    recentRadarRuns(scope.workspaceId, 8, { soozOnly: scope.userId !== scope.workspaceId }),
   ]);
   const lastRun = runs.find((r) => r.finishedAt && !r.error);
 

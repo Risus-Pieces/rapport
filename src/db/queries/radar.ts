@@ -64,8 +64,12 @@ export async function outreachDraftCounts(userId: string): Promise<{ ready: numb
   return rows[0] ?? { ready: 0, waiting: 0 };
 }
 
-export async function recentRadarRuns(userId: string, limit = 8) {
-  return db.select().from(radarRuns).where(eq(radarRuns.userId, userId)).orderBy(desc(radarRuns.startedAt)).limit(limit);
+/** soozOnly: just the Sooz feed's runs. */
+export async function recentRadarRuns(userId: string, limit = 8, options: { soozOnly?: boolean } = {}) {
+  return db
+    .select()
+    .from(radarRuns)
+    .where(and(eq(radarRuns.userId, userId), options.soozOnly ? eq(radarRuns.feed, "sooz") : undefined)).orderBy(desc(radarRuns.startedAt)).limit(limit);
 }
 
 export async function setRadarNotes(userId: string, id: string, notes: string): Promise<void> {
