@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { activities, companies, contacts, deals, type ActivityType } from "@/db/schema";
+import { isAllowedTarget, MIXED_TARGET } from "./targets";
 
 // Every function takes the owner's userId and adds it to every query: there is no database RLS.
 
@@ -22,6 +23,7 @@ export async function logActivity(
   let companyId = input.companyId ?? null;
   const dealId = input.dealId ?? null;
 
+  if (!(await isAllowedTarget(input.contactId, dealId))) throw new ActivityTargetError(MIXED_TARGET);
   if (dealId) {
     const [deal] = await db
       .select({ contactId: deals.contactId, companyId: deals.companyId })
