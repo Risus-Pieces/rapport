@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, max, or } from "drizzle-orm";
+import { and, asc, eq, ilike, max, or, sql, type AnyColumn } from "drizzle-orm";
 import { needsRenumber } from "@/lib/board";
 import { db } from "@/db";
 import { companies, contacts, deals, type DealStatus } from "@/db/schema";
@@ -257,6 +257,12 @@ async function renumberIfCrowded(userId: string, section: PipelineSection, stage
   });
 }
 
+// The edit form owns only its own keys; anything else on the record (research facts) stays.
+function mergeDetails(column: AnyColumn, formKeys: Record<string, string>) {
+  const owned = sql.join(Object.keys(formKeys).map((key) => sql`${key}::text`), sql`, `);
+  return sql`(${column} - array[${owned}]) || ${JSON.stringify(compactDetails(formKeys))}::jsonb`;
+}
+
 type Facts = { amount: number | null; nextStep: string | null; nextStepDate: string | null; stage: string };
 
 async function applyDealFacts(tx: Tx, userId: string, deal: typeof deals.$inferSelect, title: string, input: Facts) {
@@ -295,7 +301,7 @@ export async function updateRestaurantDeal(userId: string, id: string, input: Re
         .set({
           name: input.name,
           city: input.city,
-          details: compactDetails({
+          details: mergeDetails(companies.details, {
             cuisine: input.cuisine,
             neighborhood: input.neighborhood,
             currentSupplier: input.currentSupplier,
@@ -325,7 +331,7 @@ export async function updateInvestorDeal(
     if (type === "angel" && deal.contactId) {
       await tx
         .update(contacts)
-        .set({ name: input.name, email: input.email, details: compactDetails({ background: input.background }) })
+        .set({ name: input.name, email: input.email, details: mergeDetails(contacts.details, { background: input.background }) })
         .where(and(eq(contacts.userId, userId), eq(contacts.id, deal.contactId)));
     }
     if (type === "institution" && deal.companyId) {
@@ -333,7 +339,7 @@ export async function updateInvestorDeal(
         .update(companies)
         .set({
           name: input.name,
-          details: compactDetails({
+          details: mergeDetails(companies.details, {
             firmType: input.firmType,
             focusStage: input.focusStage,
             checkSize: input.checkSize,

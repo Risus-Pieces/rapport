@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { contacts, deals, tasks, type Section } from "@/db/schema";
 import type { TaskInput } from "@/lib/validation/task";
 import { sharedTask } from "./shared";
+import { isAllowedTarget, MIXED_TARGET } from "./targets";
 
 // Every function takes the owner's userId and adds it to every query: there is no database RLS.
 
@@ -47,6 +48,7 @@ export async function createTask(userId: string, input: TaskInput) {
       .where(and(eq(deals.userId, userId), eq(deals.id, input.dealId)));
     if (!found) throw new TaskTargetError("That deal does not exist.");
   }
+  if (!(await isAllowedTarget(input.contactId, input.dealId))) throw new TaskTargetError(MIXED_TARGET);
   const [created] = await db
     .insert(tasks)
     .values({ userId, title: input.title, dueDate: input.dueDate, contactId: input.contactId, dealId: input.dealId })

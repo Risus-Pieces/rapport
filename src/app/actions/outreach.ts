@@ -98,6 +98,8 @@ export async function outreachEventAction(formData: FormData) {
   const id = itemId(formData);
   const event = str(formData, "event") as OutreachEvent;
   if (!id || !EVENTS.includes(event)) return;
+  // The button carries the count it was drawn with, so a second press of the same button records nothing.
+  if (event === "followup" && String((await getOutreachForItem(workspaceId, id))?.touches) !== str(formData, "touches")) redirect(backTo(formData));
   const message = outreachResultMessage(await recordOutreach(workspaceId, id, event));
   revalidatePath("/", "layout");
   redirect(backTo(formData, message ? { outreachError: message } : undefined));

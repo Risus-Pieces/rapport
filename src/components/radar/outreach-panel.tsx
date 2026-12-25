@@ -31,12 +31,13 @@ const STAGE_LABELS: Record<string, string> = {
 
 const MAX_TOUCHES = 3;
 
-function Event({ item, back, event, label, variant = "outline" }: { item: string; back: string; event: string; label: string; variant?: "outline" | "ghost" | "default" }) {
+function Event({ item, back, event, label, variant = "outline", touches }: { touches?: number; item: string; back: string; event: string; label: string; variant?: "outline" | "ghost" | "default" }) {
   return (
     <form action={outreachEventAction}>
       <input type="hidden" name="item" value={item} />
       <input type="hidden" name="back" value={back} />
       <input type="hidden" name="event" value={event} />
+      {touches !== undefined ? <input type="hidden" name="touches" value={touches} /> : null}
       <Button type="submit" size="lg" variant={variant}>
         {event === "closed" ? <X aria-hidden /> : null}
         {label}
@@ -180,7 +181,7 @@ export async function OutreachPanel({
               <Mail aria-hidden />
               Open follow-up
             </Button>
-            <Event item={o.radarItemId} back={back} event="followup" label="Mark follow-up sent" />
+            <Event item={o.radarItemId} back={back} event="followup" label="Mark follow-up sent" touches={o.touches} />
           </>
         ) : null}
         {(o.stage === "drafted" || o.stage === "sent") && o.linkedinNote ? <CopyButton text={o.linkedinNote} label="Copy LinkedIn note" /> : null}

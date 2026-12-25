@@ -1,6 +1,7 @@
 import { and, count, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { radarItems } from "@/db/schema";
+import { isValidDateString } from "@/lib/dates";
 import { statusesFor, type OpportunityStatus, type OpportunityView } from "@/lib/opportunities";
 import { dedupeKey } from "@/lib/radar/dedupe";
 import { FEEDS, KINDS, PERSON_KINDS, isFeed, isPersonKind, type Feed } from "@/lib/radar/types";
@@ -117,8 +118,6 @@ export type NewOpportunity = {
   notes?: string | null;
 };
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * Something the owner found themselves (never a person). It lands in To apply, starred, tagged "added-by-me", and the
  * weekly research uses it as a seed to look for similar competitions.
@@ -135,8 +134,9 @@ export async function addOpportunity(userId: string, input: NewOpportunity): Pro
   } catch {
     return { ok: false, error: "Add the link (starting with https://)." };
   }
-  const deadline = input.deadline && DAY.test(input.deadline) ? input.deadline : null;
-  const eventDate = input.eventDate && DAY.test(input.eventDate) ? input.eventDate : null;
+  const deadline = input.deadline || null;
+  const eventDate = input.eventDate || null;
+  if ([deadline, eventDate].some((d) => d !== null && !isValidDateString(d))) return { ok: false, error: "Enter a real date." };
   const [row] = await db
     .insert(radarItems)
     .values({
@@ -188,7 +188,7 @@ export async function updateOpportunity(userId: string, id: string, e: Opportuni
   for (const key of ["deadline", "eventDate"] as const) {
     const v = e[key];
     if (v === undefined) continue;
-    if (v !== null && !DAY.test(v)) return { ok: false, error: `${key} must be YYYY-MM-DD.` };
+    if (v !== null && !isValidDateString(v)) return { ok: false, error: `${key} must be YYYY-MM-DD.` };
     set[key] = v;
   }
   if (e.notes !== undefined) set.notes = e.notes.trim().slice(0, 4000);
