@@ -53,6 +53,15 @@ describe.skipIf(!hasDevDb)("owner auth (runs against the Neon dev branch)", () =
     expect(rows).toHaveLength(0);
   });
 
+  it.each(["/sign-in/social", "/link-social"])("has no %s: Rapport only uses email and password", async (path) => {
+    const { POST } = await import("@/app/api/auth/[...all]/route");
+    const { env } = await import("@/lib/env");
+    const body = JSON.stringify({ provider: "google", scopes: [1] }); // not valid, so an address that exists answers 400
+    const answer = await POST(new Request(`${env.BETTER_AUTH_URL}/api/auth${path}`, { method: "POST", headers: { "content-type": "application/json", origin: env.BETTER_AUTH_URL }, body }));
+    expect(answer.status).toBe(404);
+    expect(await answer.text()).toBe("Not Found");
+  });
+
   it("createOwner rejects a password shorter than 12 characters", async () => {
     await expect(
       m.createOwner({ email: `short-${tag}@example.test`, name: "Short", password: "short" }),
