@@ -23,5 +23,7 @@ export const auth = betterAuth({
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,
   },
+  // Rapport signs people in with email and password only.
+  disabledPaths: ["/sign-in/social", "/link-social"],
   plugins: [nextCookies()], // keep last
 });
